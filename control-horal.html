@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro Horas Ayuda Domicilio</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        :root { --primary: #2c3e50; --secondary: #3498db; --bg: #f0f2f5; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); color: var(--primary); padding: 10px; }
+        .container { max-width: 600px; margin: auto; background: white; padding: 20px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        h1 { text-align: center; color: var(--secondary); font-size: 1.3rem; }
+        .date-selector { margin-bottom: 20px; text-align: center; background: #eef2f7; padding: 15px; border-radius: 10px; }
+        .section { border: 1px solid #e1e4e8; padding: 15px; border-radius: 10px; margin-bottom: 20px; }
+        h2 { margin-top: 0; font-size: 1rem; color: #34495e; text-transform: uppercase; border-bottom: 2px solid var(--secondary); padding-bottom: 5px; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 10px; }
+        label { font-size: 0.75rem; font-weight: bold; color: #7f8c8d; }
+        input { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
+        .total-box { background: #2c3e50; color: white; padding: 10px; border-radius: 6px; font-weight: bold; text-align: center; margin-top: 10px; }
+        .actions { display: flex; gap: 10px; margin-top: 20px; }
+        button { flex: 1; padding: 15px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; color: white; }
+        .btn-save { background: #27ae60; }
+        .btn-pdf { background: #e74c3c; }
+        .info-date { font-weight: bold; color: var(--secondary); display: block; margin-top: 5px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Control de Ayuda a Domicilio</h1>
+
+    <div class="date-selector">
+        <label>Selecciona una Fecha de Referencia:</label>
+        <input type="date" id="fecha-registro" onchange="actualizarRangos()">
+        <span id="info-dia-actual" class="info-date"></span>
+    </div>
+
+    <div class="section">
+        <h2>Registro del Día</h2>
+        <div class="grid">
+            <div><label>Trabajo</label><input type="number" id="h-dia" step="0.1" oninput="calcular('dia')"></div>
+            <div><label>Despl.</label><input type="number" id="des-dia" step="0.1" oninput="calcular('dia')"></div>
+            <div><label>Desay.</label><input type="number" id="desay-dia" step="0.1" oninput="calcular('dia')"></div>
+        </div>
+        <div class="total-box">Total Día: <span id="res-dia">0</span> h</div>
+    </div>
+
+    <div class="section">
+        <h2>Semana: <small id="rango-semana" style="color:#2980b9"></small></h2>
+        <div class="grid">
+            <div><label>Trabajo</label><input type="number" id="h-sem" step="0.1" oninput="calcular('sem')"></div>
+            <div><label>Despl.</label><input type="number" id="des-sem" step="0.1" oninput="calcular('sem')"></div>
+            <div><label>Desay.</label><input type="number" id="desay-sem" step="0.1" oninput="calcular('sem')"></div>
+        </div>
+        <div class="total-box">Total Semana: <span id="res-sem">0</span> h</div>
+    </div>
+
+    <div class="section">
+        <h2>Mes de: <span id="nombre-mes" style="color:#2980b9"></span></h2>
+        <div class="grid">
+            <div><label>Trabajo</label><input type="number" id="h-mes" step="0.1" oninput="calcular('mes')"></div>
+            <div><label>Despl.</label><input type="number" id="des-mes" step="0.1" oninput="calcular('mes')"></div>
+            <div><label>Desay.</label><input type="number" id="desay-mes" step="0.1" oninput="calcular('mes')"></div>
+        </div>
+        <div class="total-box">Total Mes: <span id="res-mes">0</span> h</div>
+    </div>
+
+    <div class="actions">
+        <button class="btn-save" onclick="guardarLocal()">Guardar Datos</button>
+        <button class="btn-pdf" onclick="exportarPDF()">Generar PDF</button>
+    </div>
+</div>
+
+<script>
+    // Establecer fecha de hoy al cargar
+    document.getElementById('fecha-registro').valueAsDate = new Date();
+
+    function actualizarRangos() {
+        const fechaSelect = new Date(document.getElementById('fecha-registro').value);
+        if (isNaN(fechaSelect)) return;
+
+        // 1. Info Día
+        const opcionesDia = { weekday: 'long', day: 'numeric', month: 'long' };
+        document.getElementById('info-dia-actual').innerText = fechaSelect.toLocaleDateString('es-ES', opcionesDia);
+
+        // 2. Calcular Semana (Lunes a Domingo)
+        const diaSemana = fechaSelect.getDay(); // 0 (Dom) a 6 (Sab)
+        const diffLunes = fechaSelect.getDate() - (diaSemana === 0 ? 6 : diaSemana - 1);
+        const lunes = new Date(fechaSelect.setDate(diffLunes));
+        const domingo = new Date(lunes);
+        domingo.setDate(lunes.getDate() + 6);
+
+        const formatoCorto = { day: 'numeric', month: 'short' };
+        document.getElementById('rango-semana').innerText = `${lunes.toLocaleDateString('es-ES', formatoCorto)} al ${domingo.toLocaleDateString('es-ES', formatoCorto)}`;
+
+        // 3. Calcular Mes
+        const nombreMes = new Intl.DateTimeFormat('es-ES', { month: 'long', year: 'numeric' }).format(new Date(document.getElementById('fecha-registro').value));
+        document.getElementById('nombre-mes').innerText = nombreMes;
+    }
+
+    function calcular(tipo) {
+        const h = parseFloat(document.getElementById(`h-${tipo}`).value) || 0;
+        const des = parseFloat(document.getElementById(`des-${tipo}`).value) || 0;
+        const desay = parseFloat(document.getElementById(`desay-${tipo}`).value) || 0;
+        document.getElementById(`res-${tipo}`).innerText = (h + des + desay).toFixed(2);
+    }
+
+    function guardarLocal() {
+        const datos = {
+            fecha: document.getElementById('fecha-registro').value,
+            dia: [document.getElementById('h-dia').value, document.getElementById('des-dia').value, document.getElementById('desay-dia').value],
+            sem: [document.getElementById('h-sem').value, document.getElementById('des-sem').value, document.getElementById('desay-sem').value],
+            mes: [document.getElementById('h-mes').value, document.getElementById('des-mes').value, document.getElementById('desay-mes').value]
+        };
+        localStorage.setItem('registro_asistencia_v2', JSON.stringify(datos));
+        alert("¡Datos guardados!");
+    }
+
+    window.onload = function() {
+        const guardados = JSON.parse(localStorage.getItem('registro_asistencia_v2'));
+        if (guardados) {
+            document.getElementById('fecha-registro').value = guardados.fecha;
+            ['dia', 'sem', 'mes'].forEach(t => {
+                document.getElementById(`h-${t}`).value = guardados[t][0];
+                document.getElementById(`des-${t}`).value = guardados[t][1];
+                document.getElementById(`desay-${t}`).value = guardados[t][2];
+                calcular(t);
+            });
+        }
+        actualizarRangos();
+    };
+
+    function exportarPDF() {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        const fechaRef = document.getElementById('fecha-registro').value;
+        const rangoSem = document.getElementById('rango-semana').innerText;
+        const mesAnio = document.getElementById('nombre-mes').innerText;
+
+        doc.setFontSize(18);
+        doc.setTextColor(41, 128, 185);
+        doc.text("INFORME DE HORAS TRABAJADAS", 20, 20);
+        
+        doc.setFontSize(11);
+        doc.setTextColor(100);
+        doc.text(`Registro realizado el: ${fechaRef}`, 20, 30);
+        doc.text(`Semana: ${rangoSem}`, 20, 37);
+        doc.text(`Mes: ${mesAnio}`, 20, 44);
+
+        let y = 60;
+        const bloques = [
+            {id: 'dia', titulo: 'REGISTRO DEL DÍA'},
+            {id: 'sem', titulo: 'TOTAL SEMANAL (' + rangoSem + ')'},
+            {id: 'mes', titulo: 'TOTAL MENSUAL (' + mesAnio + ')'}
+        ];
+
+        bloques.forEach(b => {
+            doc.setFillColor(240, 240, 240);
+            doc.rect(20, y, 170, 8, 'F');
+            doc.setFont("helvetica", "bold");
+            doc.setTextColor(0);
+            doc.text(b.titulo, 25, y + 6);
+            
+            doc.setFont("helvetica", "normal");
+            doc.text(`Trabajo: ${document.getElementById('h-'+b.id).value || 0}h`, 25, y + 15);
+            doc.text(`Desplazamiento: ${document.getElementById('des-'+b.id).value || 0}h`, 25, y + 22);
+            doc.text(`Desayuno: ${document.getElementById('desay-'+b.id).value || 0}h`, 25, y + 29);
+            doc.text(`TOTAL: ${document.getElementById('res-'+b.id).innerText} horas`, 130, y + 22);
+            y += 45;
+        });
+
+        doc.save(`Informe_${mesAnio.replace(' ', '_')}.pdf`);
+    }
+</script>
+
+</body>
+</html>
