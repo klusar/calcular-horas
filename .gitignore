@@ -1,0 +1,55 @@
+```
+# Android
+*.apk
+*.aar
+*.dex
+
+# Gradle
+.gradle/
+build/
+
+# Local configuration file (sdk path, etc)
+local.properties
+
+# Log Files
+*.log
+
+# Android Studio Navigation editor temp files
+.navigation/
+
+# Android Studio captures folder
+captures/
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# Generated files
+gen/
+out/
+
+# Debug files
+debug/
+
+# Keystore
+*.keystore
+*.jks
+
+# Proguard
+proguard/
+
+# APK Analyzer
+*.ap_
+*.apks
+
+# Android coverage reports
+coverage/
+
+# Firebase test reports
+*.xml
+
+# Unit test reports
+test-results/
+```
