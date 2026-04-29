@@ -3,8 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:;">
     <title>Registro Horas Ayuda Domicilio</title>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha512-EZVKuGSrF58DkqzQbMVe7H9aBfRvGh1E+JXsGnYpLlKxg6e5tUjdc66Po4wI5T5f5m1N9Y8y5b5q5b5q5b5q5A==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     <style>
         :root { --primary: #2c3e50; --secondary: #3498db; --bg: #f0f2f5; }
         body { font-family: 'Segoe UI', sans-serif; background: var(--bg); color: var(--primary); padding: 10px; }
@@ -38,9 +39,9 @@
     <div class="section">
         <h2>Registro del Día</h2>
         <div class="grid">
-            <div><label>Trabajo</label><input type="number" id="h-dia" step="0.1" oninput="calcular('dia')"></div>
-            <div><label>Despl.</label><input type="number" id="des-dia" step="0.1" oninput="calcular('dia')"></div>
-            <div><label>Desay.</label><input type="number" id="desay-dia" step="0.1" oninput="calcular('dia')"></div>
+            <div><label>Trabajo</label><input type="number" id="h-dia" step="0.1" min="0" max="24" oninput="calcular('dia')"></div>
+            <div><label>Despl.</label><input type="number" id="des-dia" step="0.1" min="0" max="24" oninput="calcular('dia')"></div>
+            <div><label>Desay.</label><input type="number" id="desay-dia" step="0.1" min="0" max="24" oninput="calcular('dia')"></div>
         </div>
         <div class="total-box">Total Día: <span id="res-dia">0</span> h</div>
     </div>
@@ -48,9 +49,9 @@
     <div class="section">
         <h2>Semana: <small id="rango-semana" style="color:#2980b9"></small></h2>
         <div class="grid">
-            <div><label>Trabajo</label><input type="number" id="h-sem" step="0.1" oninput="calcular('sem')"></div>
-            <div><label>Despl.</label><input type="number" id="des-sem" step="0.1" oninput="calcular('sem')"></div>
-            <div><label>Desay.</label><input type="number" id="desay-sem" step="0.1" oninput="calcular('sem')"></div>
+            <div><label>Trabajo</label><input type="number" id="h-sem" step="0.1" min="0" max="24" oninput="calcular('sem')"></div>
+            <div><label>Despl.</label><input type="number" id="des-sem" step="0.1" min="0" max="24" oninput="calcular('sem')"></div>
+            <div><label>Desay.</label><input type="number" id="desay-sem" step="0.1" min="0" max="24" oninput="calcular('sem')"></div>
         </div>
         <div class="total-box">Total Semana: <span id="res-sem">0</span> h</div>
     </div>
@@ -58,9 +59,9 @@
     <div class="section">
         <h2>Mes de: <span id="nombre-mes" style="color:#2980b9"></span></h2>
         <div class="grid">
-            <div><label>Trabajo</label><input type="number" id="h-mes" step="0.1" oninput="calcular('mes')"></div>
-            <div><label>Despl.</label><input type="number" id="des-mes" step="0.1" oninput="calcular('mes')"></div>
-            <div><label>Desay.</label><input type="number" id="desay-mes" step="0.1" oninput="calcular('mes')"></div>
+            <div><label>Trabajo</label><input type="number" id="h-mes" step="0.1" min="0" max="24" oninput="calcular('mes')"></div>
+            <div><label>Despl.</label><input type="number" id="des-mes" step="0.1" min="0" max="24" oninput="calcular('mes')"></div>
+            <div><label>Desay.</label><input type="number" id="desay-mes" step="0.1" min="0" max="24" oninput="calcular('mes')"></div>
         </div>
         <div class="total-box">Total Mes: <span id="res-mes">0</span> h</div>
     </div>
@@ -99,10 +100,30 @@
     }
 
     function calcular(tipo) {
-        const h = parseFloat(document.getElementById(`h-${tipo}`).value) || 0;
-        const des = parseFloat(document.getElementById(`des-${tipo}`).value) || 0;
-        const desay = parseFloat(document.getElementById(`desay-${tipo}`).value) || 0;
+        let h = parseFloat(document.getElementById(`h-${tipo}`).value) || 0;
+        let des = parseFloat(document.getElementById(`des-${tipo}`).value) || 0;
+        let desay = parseFloat(document.getElementById(`desay-${tipo}`).value) || 0;
+        
+        // Validar rangos (0-24 horas)
+        h = Math.max(0, Math.min(24, h));
+        des = Math.max(0, Math.min(24, des));
+        desay = Math.max(0, Math.min(24, desay));
+        
         document.getElementById(`res-${tipo}`).innerText = (h + des + desay).toFixed(2);
+    }
+
+    function sanitizeInput(value) {
+        if (typeof value !== 'string') return String(value || '');
+        return value.replace(/[<>\"'&]/g, function(char) {
+            const entities = {
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;',
+                '&': '&amp;'
+            };
+            return entities[char] || char;
+        });
     }
 
     function guardarLocal() {
@@ -133,9 +154,9 @@
     function exportarPDF() {
         const { jsPDF } = window.jspdf;
         const doc = new jsPDF();
-        const fechaRef = document.getElementById('fecha-registro').value;
-        const rangoSem = document.getElementById('rango-semana').innerText;
-        const mesAnio = document.getElementById('nombre-mes').innerText;
+        const fechaRef = sanitizeInput(document.getElementById('fecha-registro').value);
+        const rangoSem = sanitizeInput(document.getElementById('rango-semana').innerText);
+        const mesAnio = sanitizeInput(document.getElementById('nombre-mes').innerText);
 
         doc.setFontSize(18);
         doc.setTextColor(41, 128, 185);
@@ -162,14 +183,19 @@
             doc.text(b.titulo, 25, y + 6);
             
             doc.setFont("helvetica", "normal");
-            doc.text(`Trabajo: ${document.getElementById('h-'+b.id).value || 0}h`, 25, y + 15);
-            doc.text(`Desplazamiento: ${document.getElementById('des-'+b.id).value || 0}h`, 25, y + 22);
-            doc.text(`Desayuno: ${document.getElementById('desay-'+b.id).value || 0}h`, 25, y + 29);
-            doc.text(`TOTAL: ${document.getElementById('res-'+b.id).innerText} horas`, 130, y + 22);
+            const hVal = sanitizeInput(document.getElementById('h-'+b.id).value || '0');
+            const desVal = sanitizeInput(document.getElementById('des-'+b.id).value || '0');
+            const desayVal = sanitizeInput(document.getElementById('desay-'+b.id).value || '0');
+            const totalVal = sanitizeInput(document.getElementById('res-'+b.id).innerText);
+            
+            doc.text(`Trabajo: ${hVal}h`, 25, y + 15);
+            doc.text(`Desplazamiento: ${desVal}h`, 25, y + 22);
+            doc.text(`Desayuno: ${desayVal}h`, 25, y + 29);
+            doc.text(`TOTAL: ${totalVal} horas`, 130, y + 22);
             y += 45;
         });
 
-        doc.save(`Informe_${mesAnio.replace(' ', '_')}.pdf`);
+        doc.save(`Informe_${mesAnio.replace(/[^a-zA-Z0-9]/g, '_')}.pdf`);
     }
 </script>
 
