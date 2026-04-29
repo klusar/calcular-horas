@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Tema oscuro Material Design 3 -->
+    <style name="Theme.HorasTrabajadas" parent="Theme.Material3.Dark.NoActionBar">
+        <!-- Colores primarios (mismos que claro o ajustados) -->
+        <item name="colorPrimary">@color/primary</item>
+        <item name="colorPrimaryVariant">@color/primary_variant</item>
+        <item name="colorOnPrimary">@color/on_primary</item>
+        
+        <!-- Colores secundarios -->
+        <item name="colorSecondary">@color/secondary</item>
+        <item name="colorSecondaryVariant">@color/secondary_variant</item>
+        <item name="colorOnSecondary">@color/on_secondary</item>
+        
+        <!-- Colores de fondo y superficie oscuros -->
+        <item name="android:colorBackground">@color/dark_background</item>
+        <item name="colorSurface">@color/dark_surface</item>
+        <item name="colorOnSurface">#FFFFFF</item>
+        
+        <!-- Color de error -->
+        <item name="colorError">@color/error</item>
+        <item name="colorOnError">@color/on_error</item>
+        
+        <!-- Barra de estado -->
+        <item name="android:statusBarColor">@color/dark_background</item>
+        
+        <!-- Ventana -->
+        <item name="android:windowBackground">@color/dark_background</item>
+    </style>
+</resources>

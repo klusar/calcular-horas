@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Horas Trabajadas</string>
+    
+    <!-- MainActivity -->
+    <string name="title_week">Semana Actual</string>
+    <string name="title_month">Mes Actual</string>
+    <string name="title_year">Año Actual</string>
+    <string name="label_horas_normales">Horas Normales</string>
+    <string name="label_horas_extras">Horas Extras</string>
+    <string name="label_pago_total">Pago Total</string>
+    <string name="label_objetivo">Objetivo</string>
+    <string name="label_progreso">Progreso</string>
+    
+    <!-- Botones -->
+    <string name="btn_add_record">+ Nuevo Registro</string>
+    <string name="btn_settings">Configuración</string>
+    <string name="btn_save">Guardar</string>
+    <string name="btn_cancel">Cancelar</string>
+    <string name="btn_delete">Eliminar</string>
+    <string name="btn_edit">Editar</string>
+    <string name="btn_previous">Anterior</string>
+    <string name="btn_next">Siguiente</string>
+    <string name="btn_today">Hoy</string>
+    
+    <!-- Add/Edit Dialog -->
+    <string name="dialog_title_add">Nuevo Registro</string>
+    <string name="dialog_title_edit">Editar Registro</string>
+    <string name="label_fecha">Fecha</string>
+    <string name="label_horas_normales_bruto">Horas Normales (bruto)</string>
+    <string name="label_horas_extras_bruto">Horas Extras (bruto)</string>
+    <string name="label_resumen">Resumen del Día</string>
+    <string name="label_horas_netas">Horas Netas</string>
+    <string name="label_descanso_aplicado">Descanso Aplicado</string>
+    
+    <!-- Settings -->
+    <string name="settings_title">Configuración</string>
+    <string name="settings_section_general">Configuración General</string>
+    <string name="settings_section_descanso">Configuración de Descanso</string>
+    <string name="label_horas_objetivo_diario">Horas normales por día objetivo</string>
+    <string name="label_valor_hora_normal">Valor por hora normal (€/US$)</string>
+    <string name="label_valor_hora_extra">Valor por hora extra (€/US$)</string>
+    <string name="label_tiempo_descanso">Tiempo de descanso diario (minutos)</string>
+    <string name="checkbox_restardescansosolosupera">Restar descanso solo si se superan las horas normales objetivo</string>
+    <string name="checkbox_descansoafectaextras">El descanso afecta también a horas extras</string>
+    
+    <!-- Mensajes -->
+    <string name="msg_success_saved">Registro guardado exitosamente</string>
+    <string name="msg_error_duplicate">Ya existe un registro para esta fecha</string>
+    <string name="msg_error_negative">Las horas no pueden ser negativas</string>
+    <string name="msg_error_over24">El total no puede superar 24 horas</string>
+    <string name="msg_no_records">No hay registros aún</string>
+    
+    <!-- Navegación -->
+    <string name="nav_back">Volver</string>
+</resources>
